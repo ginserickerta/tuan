@@ -1,8 +1,9 @@
 "use client";
 // หน้า "วันนี้" — the daily review queue.
 // Reads all topics + today's logs live from Dexie, builds the plan with the
-// pure queue builder, and shows the whole day at once: one topic open in the
-// review card, the rest listed below and switchable with a tap.
+// pure queue builder, and lists every topic due today as an accordion: tapping
+// a row opens its quiz / notes / grade buttons in place. One open at a time,
+// so the page never jumps somewhere else to be graded.
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import Link from "next/link";
@@ -23,8 +24,11 @@ const TRACK: Record<ExamTrack, { chip: string; dot: string }> = {
   ALEVEL: { chip: "bg-alevel-soft text-alevel", dot: "bg-alevel" },
 };
 
-/** How long the outgoing card gets before the next one takes its place. */
+/** How long the graded row gets to leave before the queue re-orders. */
 const HANDOFF_MS = 140;
+
+/** openId sentinel: everything collapsed (no topic id is ever negative). */
+const NONE = -1;
 
 function prefersReduce(): boolean {
   return (
@@ -49,10 +53,10 @@ export default function TodayPage() {
   const [doneCount, setDoneCount] = useState(0);
   // topic id whose quiz pass is finished (grade buttons unlocked)
   const [quizDoneFor, setQuizDoneFor] = useState<number | null>(null);
-  // set while the graded card animates out, before the DB write lands
+  // set while the graded row animates out, before the DB write lands
   const [leaving, setLeaving] = useState(false);
-  // topic the user tapped in the queue list; null = follow the queue order
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // which row is expanded; null = follow the queue and open the head
+  const [openId, setOpenId] = useState<number | null>(null);
 
   const data = useLiveQuery(async () => {
     const [topics, logs] = await Promise.all([
@@ -62,8 +66,7 @@ export default function TodayPage() {
     const usedMinutes = logs.reduce((s, l) => s + l.estMinutes, 0);
     const plan = buildDayPlan(topics, today, usedMinutes);
     // Preload every queued topic's quiz pool. The queue is capped by the time
-    // budget so this is a handful of rows, and it lets the user jump to any
-    // topic in the list without a loading flash.
+    // budget so this is a handful of rows, and opening a row then costs nothing.
     const ids = plan.items.map((i) => i.topic.id!).filter((id) => id != null);
     const pools = new Map<number, QuizQuestion[]>();
     if (ids.length > 0) {
@@ -80,12 +83,12 @@ export default function TodayPage() {
     return <p className="mt-10 text-center text-sm text-ink-3">กำลังโหลด…</p>;
 
   const { plan, topicCount } = data;
-  // The tapped topic wins; otherwise take the head of the risk-sorted queue.
-  // The live query re-runs after each review, so the head is always next up.
+  // null means "whatever is at the head" — the live query re-runs after each
+  // review, so grading one row opens the next without touching this state.
   const current =
-    plan.items.find((i) => i.topic.id === selectedId) ?? plan.items[0];
-  const rest = plan.items.filter((i) => i.topic.id !== current?.topic.id);
-  const position = current ? plan.items.indexOf(current) + 1 : 0;
+    openId === null
+      ? plan.items[0]
+      : plan.items.find((i) => i.topic.id === openId);
 
   const quizPool = data.pools.get(current?.topic.id ?? -1) ?? [];
   // flash/cram passes skip the quiz — they're 1-minute recalls by design
@@ -106,10 +109,10 @@ export default function TodayPage() {
     setShowNotes(false);
     setQuizDoneFor(null);
     setDoneCount((c) => c + 1);
-    setSelectedId(null); // graded — fall back to the queue's own order
+    setOpenId(null); // graded — let the next topic in the queue open itself
 
-    // Let the card leave before the queue re-orders underneath it, otherwise
-    // the next topic's text pops into the old card mid-transition.
+    // Let the row leave before the queue re-orders underneath it, otherwise
+    // the next topic's text pops into the old row mid-transition.
     if (!reduce) {
       setLeaving(true);
       await new Promise((r) => setTimeout(r, HANDOFF_MS));
@@ -118,25 +121,12 @@ export default function TodayPage() {
     setLeaving(false);
   }
 
-  /** Open a topic from the queue list in the review card. */
-  function switchTo(id: number) {
+  function toggle(id: number) {
     if (leaving) return;
-    setSelectedId(id);
     setShowNotes(false);
     setQuizDoneFor(null);
-    // the card sits above the list — bring it back into view
-    window.scrollTo({ top: 0, behavior: prefersReduce() ? "auto" : "smooth" });
+    setOpenId(current?.topic.id === id ? NONE : id);
   }
-
-  // Preview what each button would do — makes the system legible.
-  const hints = current
-    ? Object.fromEntries(
-        ([1, 2, 3, 4] as Grade[]).map((g) => [
-          g,
-          `${nextSchedule(current.topic, g, today).intervalDays} วัน`,
-        ]),
-      )
-    : undefined;
 
   return (
     <div className="page-in space-y-4">
@@ -194,82 +184,134 @@ export default function TodayPage() {
         </div>
       </div>
 
-      {/* Current review card */}
-      {current ? (
-        <div
-          key={current.topic.id}
-          className={`card-in rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)] ${
-            leaving ? "card-leaving" : ""
-          }`}
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TRACK[current.topic.examTrack].chip}`}
-            >
-              {EXAM_LABELS[current.topic.examTrack]}
-            </span>
-            <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10px] text-ink-2">
-              {current.topic.subject}
-            </span>
-            {current.isCram && (
-              <span className="rounded-md bg-danger-soft px-1.5 py-0.5 text-[10px] font-semibold text-danger">
-                โค้งสุดท้าย
-              </span>
-            )}
-            {plan.items.length > 1 && (
-              <span className="tnum ml-auto text-[10px] text-ink-3">
-                {position} / {plan.items.length}
-              </span>
-            )}
-          </div>
-
-          <h2 className="mt-2.5 text-[19px] font-semibold leading-snug tracking-tight text-balance">
-            {current.topic.title}
-          </h2>
-
-          <div className="mt-3.5">
-            {!quizFinished ? (
-              <QuizSession
-                key={current.topic.id}
-                topic={current.topic}
-                pool={quizPool}
-                onDone={() => setQuizDoneFor(current.topic.id!)}
-              />
-            ) : (
-              <div className="space-y-3">
-                {quizPool.length === 0 && (
-                  <p className="text-xs text-ink-3">
-                    {current.topic.subjectType === "calculation"
-                      ? "ลองทำโจทย์เรื่องนี้ 1–3 ข้อก่อน แล้วค่อยให้คะแนน"
-                      : "พยายามนึกเนื้อหาให้ได้ก่อน แล้วค่อยเปิดโน้ตเช็ก"}
-                  </p>
-                )}
-
-                {current.topic.notes &&
-                  (showNotes ? (
-                    <div className="rise-in whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-[13px] leading-relaxed text-ink-2">
-                      {current.topic.notes}
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShowNotes(true)}
-                      className="press w-full rounded-xl border border-dashed border-line-strong py-2.5 text-[13px] text-ink-2"
-                    >
-                      เปิดโน้ตเช็กคำตอบ
-                    </button>
-                  ))}
-
-                <GradeButtons
-                  mode="review"
-                  onGrade={grade}
-                  hints={hints}
+      {/* Today's queue — every topic, graded where it sits */}
+      {plan.items.length > 0 ? (
+        <ul className="space-y-2">
+          {plan.items.map((item) => {
+            const open = current?.topic.id === item.topic.id;
+            const late = diffDays(item.topic.dueDate, today);
+            const pool = data.pools.get(item.topic.id!) ?? [];
+            return (
+              <li
+                key={item.topic.id}
+                className={`overflow-hidden rounded-2xl border bg-surface transition-[border-color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                  open
+                    ? "border-accent-line shadow-[var(--shadow-card)]"
+                    : "border-line"
+                } ${open && leaving ? "card-leaving" : ""}`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggle(item.topic.id!)}
+                  aria-expanded={open}
                   disabled={leaving}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+                  className="press flex w-full items-start gap-2.5 px-3.5 py-3 text-left"
+                >
+                  <span
+                    className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${TRACK[item.topic.examTrack].dot}`}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-semibold leading-snug tracking-tight text-balance">
+                      {item.topic.title}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 font-semibold ${TRACK[item.topic.examTrack].chip}`}
+                      >
+                        {EXAM_LABELS[item.topic.examTrack]}
+                      </span>
+                      <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                        {item.topic.subject}
+                      </span>
+                      {item.isCram && (
+                        <span className="rounded-md bg-danger-soft px-1.5 py-0.5 font-semibold text-danger">
+                          โค้งสุดท้าย
+                        </span>
+                      )}
+                      <span className="tnum text-ink-3">{item.estMinutes} นาที</span>
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {late > 0 && (
+                      <span className="tnum text-[11px] font-semibold text-danger">
+                        ค้าง {late} วัน
+                      </span>
+                    )}
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                      className="mt-0.5 text-ink-3 transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                      style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </span>
+                </button>
+
+                <div className="disclosure" data-open={open}>
+                  <div>
+                    {open && (
+                      <div className="space-y-3 px-3.5 pb-3.5">
+                        {!quizFinished ? (
+                          <QuizSession
+                            key={item.topic.id}
+                            topic={item.topic}
+                            pool={pool}
+                            onDone={() => setQuizDoneFor(item.topic.id!)}
+                          />
+                        ) : (
+                          <>
+                            {pool.length === 0 && (
+                              <p className="text-xs text-ink-3">
+                                {item.topic.subjectType === "calculation"
+                                  ? "ลองทำโจทย์เรื่องนี้ 1–3 ข้อก่อน แล้วค่อยให้คะแนน"
+                                  : "พยายามนึกเนื้อหาให้ได้ก่อน แล้วค่อยเปิดโน้ตเช็ก"}
+                              </p>
+                            )}
+
+                            {item.topic.notes &&
+                              (showNotes ? (
+                                <div className="rise-in whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-[13px] leading-relaxed text-ink-2">
+                                  {item.topic.notes}
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowNotes(true)}
+                                  className="press w-full rounded-xl border border-dashed border-line-strong py-2.5 text-[13px] text-ink-2"
+                                >
+                                  เปิดโน้ตเช็กคำตอบ
+                                </button>
+                              ))}
+
+                            <GradeButtons
+                              mode="review"
+                              onGrade={grade}
+                              hints={Object.fromEntries(
+                                ([1, 2, 3, 4] as Grade[]).map((g) => [
+                                  g,
+                                  `${nextSchedule(item.topic, g, today).intervalDays} วัน`,
+                                ]),
+                              )}
+                              disabled={leaving}
+                            />
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <div className="card-in rounded-2xl border border-line bg-surface px-6 py-12 text-center">
           {doneCount > 0 ? (
@@ -303,56 +345,6 @@ export default function TodayPage() {
             </>
           )}
         </div>
-      )}
-
-      {/* The rest of today's queue — visible, and tappable to jump */}
-      {rest.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[13px] font-semibold text-ink-2">
-              อีก {rest.length} หัวข้อของวันนี้
-            </h2>
-            <span className="text-[11px] text-ink-3">แตะเพื่อทบทวนอันนี้ก่อน</span>
-          </div>
-          <ul className="space-y-1.5">
-            {rest.map((item) => {
-              const late = diffDays(item.topic.dueDate, today);
-              return (
-                <li key={item.topic.id}>
-                  <button
-                    type="button"
-                    onClick={() => switchTo(item.topic.id!)}
-                    disabled={leaving}
-                    className="press flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-left disabled:opacity-50"
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${TRACK[item.topic.examTrack].dot}`}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-medium leading-snug">
-                        {item.topic.title}
-                      </span>
-                      <span className="tnum mt-0.5 block text-[11px] text-ink-3">
-                        {item.topic.subject} · {item.estMinutes} นาที
-                      </span>
-                    </span>
-                    {item.isCram ? (
-                      <span className="shrink-0 rounded-md bg-danger-soft px-1.5 py-0.5 text-[10px] font-semibold text-danger">
-                        โค้งสุดท้าย
-                      </span>
-                    ) : late > 0 ? (
-                      <span className="tnum shrink-0 text-[11px] font-semibold text-danger">
-                        ค้าง {late} วัน
-                      </span>
-                    ) : (
-                      <span className="shrink-0 text-[11px] text-ink-3">ครบกำหนด</span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
       )}
     </div>
   );
