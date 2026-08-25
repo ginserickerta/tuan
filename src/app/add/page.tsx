@@ -14,15 +14,9 @@ import { NEW_TOPICS_PER_DAY_TARGET } from "@/lib/scheduler/config";
 import GradeButtons from "@/components/GradeButtons";
 import BridgeQuiz from "@/components/BridgeQuiz";
 import PhotoFlow from "./PhotoFlow";
+import SubjectSelect from "@/components/SubjectSelect";
 import type { GeneratedQuestion } from "@/lib/quiz/schema";
 import type { ExamTrack, Grade, SubjectType } from "@/lib/scheduler/types";
-
-const SUBJECTS = [
-  "TGAT1 อังกฤษ", "TGAT2 เหตุผล", "TGAT3 สมรรถนะ",
-  "TPAT1", "TPAT2", "TPAT3", "TPAT4", "TPAT5",
-  "คณิต 1", "คณิต 2", "ฟิสิกส์", "เคมี", "ชีววิทยา",
-  "ภาษาไทย", "สังคม", "ภาษาอังกฤษ",
-];
 
 const TYPE_OPTIONS: { value: SubjectType; label: string; desc: string }[] = [
   { value: "memorize", label: "ท่องจำ", desc: "ศัพท์ / นิยาม / สูตร" },
@@ -246,19 +240,17 @@ export default function AddPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[13px] font-semibold">วิชา</label>
-            <input
-              list="subjects"
+            <label
+              htmlFor="subject"
+              className="mb-1.5 block text-[13px] font-semibold"
+            >
+              วิชา
+            </label>
+            <SubjectSelect
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="เลือกหรือพิมพ์เอง"
-              className={FIELD}
+              onChange={setSubject}
+              onTrackInferred={setExamTrack}
             />
-            <datalist id="subjects">
-              {SUBJECTS.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
           </div>
 
           <div>
@@ -323,6 +315,9 @@ export default function AddPage() {
                 />
               ))}
             </div>
+            <p className="mt-1.5 text-[11px] text-ink-3">
+              ตั้งให้อัตโนมัติจากวิชาที่เลือก — กดเปลี่ยนได้ถ้าอ่านเรื่องนี้ไว้สอบอีกสนาม
+            </p>
           </div>
 
           <div>

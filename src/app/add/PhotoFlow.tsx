@@ -10,6 +10,7 @@ import { initialSchedule } from "@/lib/scheduler/engine";
 import { todayISO } from "@/lib/scheduler/dates";
 import GradeButtons from "@/components/GradeButtons";
 import MathText from "@/components/MathText";
+import SubjectSelect from "@/components/SubjectSelect";
 import type { ExamTrack, Grade, SubjectType } from "@/lib/scheduler/types";
 import type { GeneratedQuestion, OcrResult, QuizResult } from "@/lib/quiz/schema";
 
@@ -230,10 +231,11 @@ export default function PhotoFlow() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1.5 block text-[13px] font-semibold">วิชา</label>
-              <input
+              <SubjectSelect
+                id="photo-subject"
                 value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className={FIELD}
+                onChange={setSubject}
+                onTrackInferred={setExamTrack}
               />
             </div>
             <div>
