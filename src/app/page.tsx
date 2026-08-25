@@ -1,7 +1,8 @@
 "use client";
 // หน้า "วันนี้" — the daily review queue.
 // Reads all topics + today's logs live from Dexie, builds the plan with the
-// pure queue builder, and walks through items one at a time.
+// pure queue builder, and shows the whole day at once: one topic open in the
+// review card, the rest listed below and switchable with a tap.
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { db } from "@/lib/db";
 import { reviewTopic } from "@/lib/repo";
 import { buildDayPlan } from "@/lib/scheduler/queue";
 import { daysToExam, nextSchedule } from "@/lib/scheduler/engine";
-import { todayISO, formatThai } from "@/lib/scheduler/dates";
+import { todayISO, formatThai, diffDays } from "@/lib/scheduler/dates";
 import { EXAM_LABELS } from "@/lib/scheduler/config";
 import GradeButtons from "@/components/GradeButtons";
 import QuizSession from "@/components/QuizSession";
@@ -24,6 +25,13 @@ const TRACK: Record<ExamTrack, { chip: string; dot: string }> = {
 
 /** How long the outgoing card gets before the next one takes its place. */
 const HANDOFF_MS = 140;
+
+function prefersReduce(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 function Countdown({ track, days }: { track: ExamTrack; days: number }) {
   return (
@@ -43,6 +51,8 @@ export default function TodayPage() {
   const [quizDoneFor, setQuizDoneFor] = useState<number | null>(null);
   // set while the graded card animates out, before the DB write lands
   const [leaving, setLeaving] = useState(false);
+  // topic the user tapped in the queue list; null = follow the queue order
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const data = useLiveQuery(async () => {
     const [topics, logs] = await Promise.all([
@@ -51,11 +61,17 @@ export default function TodayPage() {
     ]);
     const usedMinutes = logs.reduce((s, l) => s + l.estMinutes, 0);
     const plan = buildDayPlan(topics, today, usedMinutes);
-    // preload quiz pool for the topic at the head of the queue
-    const headId = plan.items[0]?.topic.id;
+    // Preload every queued topic's quiz pool. The queue is capped by the time
+    // budget so this is a handful of rows, and it lets the user jump to any
+    // topic in the list without a loading flash.
+    const ids = plan.items.map((i) => i.topic.id!).filter((id) => id != null);
     const pools = new Map<number, QuizQuestion[]>();
-    if (headId != null) {
-      pools.set(headId, await db.questions.where("topicId").equals(headId).toArray());
+    if (ids.length > 0) {
+      for (const q of await db.questions.where("topicId").anyOf(ids).toArray()) {
+        const list = pools.get(q.topicId);
+        if (list) list.push(q);
+        else pools.set(q.topicId, [q]);
+      }
     }
     return { plan, topicCount: topics.length, pools };
   }, [today]);
@@ -64,7 +80,13 @@ export default function TodayPage() {
     return <p className="mt-10 text-center text-sm text-ink-3">กำลังโหลด…</p>;
 
   const { plan, topicCount } = data;
-  const current = plan.items[0]; // live query re-runs after each review, so [0] is always next
+  // The tapped topic wins; otherwise take the head of the risk-sorted queue.
+  // The live query re-runs after each review, so the head is always next up.
+  const current =
+    plan.items.find((i) => i.topic.id === selectedId) ?? plan.items[0];
+  const rest = plan.items.filter((i) => i.topic.id !== current?.topic.id);
+  const position = current ? plan.items.indexOf(current) + 1 : 0;
+
   const quizPool = data.pools.get(current?.topic.id ?? -1) ?? [];
   // flash/cram passes skip the quiz — they're 1-minute recalls by design
   const quizFinished =
@@ -79,13 +101,12 @@ export default function TodayPage() {
 
   async function grade(g: Grade) {
     if (!current || leaving) return;
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReduce();
 
     setShowNotes(false);
     setQuizDoneFor(null);
     setDoneCount((c) => c + 1);
+    setSelectedId(null); // graded — fall back to the queue's own order
 
     // Let the card leave before the queue re-orders underneath it, otherwise
     // the next topic's text pops into the old card mid-transition.
@@ -95,6 +116,16 @@ export default function TodayPage() {
     }
     await reviewTopic(current.topic, g, plan.flashMode || current.isCram);
     setLeaving(false);
+  }
+
+  /** Open a topic from the queue list in the review card. */
+  function switchTo(id: number) {
+    if (leaving) return;
+    setSelectedId(id);
+    setShowNotes(false);
+    setQuizDoneFor(null);
+    // the card sits above the list — bring it back into view
+    window.scrollTo({ top: 0, behavior: prefersReduce() ? "auto" : "smooth" });
   }
 
   // Preview what each button would do — makes the system legible.
@@ -185,6 +216,11 @@ export default function TodayPage() {
                 โค้งสุดท้าย
               </span>
             )}
+            {plan.items.length > 1 && (
+              <span className="tnum ml-auto text-[10px] text-ink-3">
+                {position} / {plan.items.length}
+              </span>
+            )}
           </div>
 
           <h2 className="mt-2.5 text-[19px] font-semibold leading-snug tracking-tight text-balance">
@@ -267,6 +303,56 @@ export default function TodayPage() {
             </>
           )}
         </div>
+      )}
+
+      {/* The rest of today's queue — visible, and tappable to jump */}
+      {rest.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-[13px] font-semibold text-ink-2">
+              อีก {rest.length} หัวข้อของวันนี้
+            </h2>
+            <span className="text-[11px] text-ink-3">แตะเพื่อทบทวนอันนี้ก่อน</span>
+          </div>
+          <ul className="space-y-1.5">
+            {rest.map((item) => {
+              const late = diffDays(item.topic.dueDate, today);
+              return (
+                <li key={item.topic.id}>
+                  <button
+                    type="button"
+                    onClick={() => switchTo(item.topic.id!)}
+                    disabled={leaving}
+                    className="press flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-left disabled:opacity-50"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${TRACK[item.topic.examTrack].dot}`}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-medium leading-snug">
+                        {item.topic.title}
+                      </span>
+                      <span className="tnum mt-0.5 block text-[11px] text-ink-3">
+                        {item.topic.subject} · {item.estMinutes} นาที
+                      </span>
+                    </span>
+                    {item.isCram ? (
+                      <span className="shrink-0 rounded-md bg-danger-soft px-1.5 py-0.5 text-[10px] font-semibold text-danger">
+                        โค้งสุดท้าย
+                      </span>
+                    ) : late > 0 ? (
+                      <span className="tnum shrink-0 text-[11px] font-semibold text-danger">
+                        ค้าง {late} วัน
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-[11px] text-ink-3">ครบกำหนด</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
     </div>
   );
