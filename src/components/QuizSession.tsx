@@ -87,63 +87,67 @@ export default function QuizSession({
     }
   }
 
+  const gotItWrong = revealed && isMcq && picked !== cur.q.correctIndex;
+
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-[11px] text-ink-3">
-        <span className="flex items-center gap-1.5">
-          {/* progress as pips, not a number the eye has to parse */}
-          <span className="flex gap-1">
-            {served.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1 w-4 rounded-full transition-colors duration-[180ms] ${
-                  i < idx ? "bg-accent" : i === idx ? "bg-accent/50" : "bg-line-strong"
-                }`}
-              />
-            ))}
-          </span>
-          <span className="tnum">ระดับ {cur.q.difficulty}</span>
-          <span>· {BLOOM_LABEL[cur.q.bloom]}</span>
+      {/* progress bar between the skip control and the counter (DESIGN.md §5) */}
+      <div className="flex items-center gap-3">
+        <div className="progress flex-1">
+          <div
+            className="progress-fill"
+            style={{ transform: `scaleX(${idx / served.length})` }}
+          />
+        </div>
+        <span className="tnum shrink-0 text-[12px] font-semibold text-ink-2">
+          {idx + 1}/{served.length}
         </span>
-        <button type="button" onClick={onDone} className="press text-ink-3 underline">
+        <button type="button" onClick={onDone} className="btn-text -mr-3 shrink-0">
           ข้ามควิซ
         </button>
       </div>
 
-      <div key={idx} className="rise-in space-y-3">
-        <div className="text-[15px] font-medium leading-relaxed">
+      <div key={idx} className="card-in space-y-3">
+        <div className="flex flex-wrap gap-1.5">
+          <span className="tnum chip chip-neutral">ระดับ {cur.q.difficulty}</span>
+          <span className="chip chip-neutral">{BLOOM_LABEL[cur.q.bloom]}</span>
+        </div>
+
+        <div className="text-[16px] font-medium leading-[1.65]">
           <MathText text={cur.stem} />
         </div>
 
         {isMcq && (
-          <div className="stagger space-y-1.5">
+          <div className="stagger space-y-2">
             {cur.choices.map((c, i) => {
-              const isCorrect = revealed && i === cur.q.correctIndex;
-              const isWrongPick =
-                revealed && picked === i && i !== cur.q.correctIndex;
+              const state = !revealed
+                ? undefined
+                : i === cur.q.correctIndex
+                  ? "right"
+                  : picked === i
+                    ? "wrong"
+                    : "dim";
               return (
                 <button
                   key={i}
                   type="button"
                   disabled={revealed}
+                  data-state={state}
                   onClick={() => {
                     setPicked(i);
                     setRevealed(true);
                   }}
-                  className={`press w-full rounded-xl border px-3 py-2.5 text-left text-[14px] ${
-                    isCorrect
-                      ? "border-alevel bg-alevel-soft text-alevel"
-                      : isWrongPick
-                        ? "border-danger-line bg-danger-soft text-danger"
-                        : "border-line bg-surface"
-                  }`}
+                  className="choice"
                 >
-                  <span
-                    className={`mr-1.5 ${isCorrect || isWrongPick ? "opacity-70" : "text-ink-3"}`}
-                  >
-                    {CHOICE_LETTER[i]}.
+                  {/* symbol travels with the color so the state never relies on hue */}
+                  <span className="choice-mark" aria-hidden>
+                    {state === "right" ? "✓" : state === "wrong" ? "✗" : CHOICE_LETTER[i]}
                   </span>
-                  <MathText text={c} />
+                  <span className="min-w-0 flex-1">
+                    <MathText text={c} />
+                  </span>
+                  {state === "right" && <span className="sr-only">คำตอบที่ถูก</span>}
+                  {state === "wrong" && <span className="sr-only">คำตอบที่เลือก ไม่ถูก</span>}
                 </button>
               );
             })}
@@ -154,29 +158,28 @@ export default function QuizSession({
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="press w-full rounded-xl border border-dashed border-line-strong py-2.5 text-[13px] text-ink-2"
+            className="btn btn-secondary w-full border-dashed"
           >
             คิดคำตอบในใจก่อน แล้วกดดูเฉลย
           </button>
         )}
 
         {revealed && (
-          <div className="rise-in space-y-2 rounded-xl border border-line bg-surface-2 p-3">
-            <p className="text-[14px]">
-              <span className="font-semibold text-alevel">เฉลย: </span>
+          <div className="rise-in space-y-2.5 rounded-[var(--r-md)] bg-surface-2 p-3.5">
+            {gotItWrong && (
+              <p className="text-[14px] font-semibold text-danger">ยังไม่ใช่ ลองดูวิธีคิดกัน</p>
+            )}
+            <p className="text-[16px] leading-[1.65]">
+              <span className="font-bold text-success">เฉลย: </span>
               <MathText text={cur.answer} />
             </p>
             {cur.q.explanation && (
-              <p className="text-[12px] leading-relaxed text-ink-2">
+              <p className="text-[14px] leading-[1.65] text-ink-2">
                 <MathText text={cur.q.explanation} />
               </p>
             )}
-            <button
-              type="button"
-              onClick={next}
-              className="press mt-1 w-full rounded-xl bg-accent py-2.5 text-[13px] font-semibold text-accent-ink"
-            >
-              {idx + 1 >= served.length ? "จบควิซ → ให้คะแนนตัวเอง" : "ข้อถัดไป"}
+            <button type="button" onClick={next} className="btn btn-primary mt-1 w-full">
+              {idx + 1 >= served.length ? "ให้คะแนนตัวเอง" : "ข้อถัดไป"}
             </button>
           </div>
         )}

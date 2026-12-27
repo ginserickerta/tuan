@@ -44,10 +44,10 @@ function Chip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`press rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold ${
+      className={`press min-h-11 rounded-[var(--r-md)] border px-3.5 text-[14px] font-bold ${
         active
-          ? "border-accent bg-accent-soft text-accent"
-          : "border-line bg-surface text-ink-2"
+          ? "border-accent bg-accent-soft text-accent-dark"
+          : "border-line-strong bg-surface text-ink-2"
       }`}
     >
       {children}
@@ -144,9 +144,9 @@ export default function CalendarExport() {
   return (
     <div className="space-y-4">
       {/* ---- automatic subscription ---- */}
-      <div className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+      <div className="space-y-3 rounded-[var(--r-md)] border border-line bg-surface p-3.5">
         <div>
-          <p className="text-[13px] font-semibold">ปฏิทินอัตโนมัติ</p>
+          <p className="text-[14px] font-semibold">ปฏิทินอัตโนมัติ</p>
           <p className="mt-0.5 text-[12px] leading-relaxed text-ink-3">
             สมัครครั้งเดียว แล้วปฏิทินจะดึงตารางใหม่เองทุกครั้งที่คุณกดคะแนน
             ไม่ต้องดาวน์โหลดอะไรอีก
@@ -154,7 +154,7 @@ export default function CalendarExport() {
         </div>
 
         {isLocal && (
-          <div className="rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[12px] leading-relaxed text-warn">
+          <div className="rounded-[var(--r-md)] border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[14px] leading-[1.45] text-warn">
             ตอนนี้เปิดจาก localhost — ปฏิทินบนมือถือเข้าถึงเครื่องนี้ไม่ได้
             ให้เปิดแอปจากเว็บจริงก่อนแล้วค่อยกดเปิดใช้
           </div>
@@ -165,7 +165,7 @@ export default function CalendarExport() {
             type="button"
             disabled={busy || isLocal}
             onClick={() => void enable()}
-            className="press w-full rounded-xl bg-accent py-2.5 text-[13px] font-semibold text-accent-ink disabled:bg-line-strong disabled:text-ink-3"
+            className="btn btn-primary w-full"
           >
             {busy ? "กำลังเปิด…" : "เปิดใช้ปฏิทินอัตโนมัติ"}
           </button>
@@ -173,22 +173,22 @@ export default function CalendarExport() {
           <div className="rise-in space-y-2">
             <a
               href={webcalUrl(token, origin)}
-              className="press block w-full rounded-xl bg-accent py-2.5 text-center text-[13px] font-semibold text-accent-ink"
+              className="btn btn-primary block w-full"
             >
               เพิ่มลงปฏิทิน iPhone / Mac
             </a>
             <button
               type="button"
               onClick={() => void copyLink()}
-              className="press w-full rounded-xl border border-line py-2 text-[12px] font-medium text-ink-2"
+              className="btn btn-secondary btn-sm w-full"
             >
               {copied ? "คัดลอกลิงก์แล้ว" : "คัดลอกลิงก์ (สำหรับ Google Calendar)"}
             </button>
-            <p className="tnum select-all break-all text-[10px] leading-relaxed text-ink-3">
+            <p className="tnum select-all break-all text-[12px] leading-relaxed text-ink-3">
               {feedUrl(token, origin)}
             </p>
             <div className="flex items-center justify-between pt-0.5">
-              <span className="text-[11px] text-ink-3">
+              <span className="text-[12px] text-ink-3">
                 {lastPublished
                   ? `อัปเดตล่าสุด ${new Date(lastPublished).toLocaleString("th-TH", {
                       day: "numeric",
@@ -202,7 +202,7 @@ export default function CalendarExport() {
                 type="button"
                 disabled={busy}
                 onClick={() => void turnOff()}
-                className="press text-[11px] text-danger"
+                className="press text-[12px] text-danger"
               >
                 ปิดใช้งาน
               </button>
@@ -212,7 +212,7 @@ export default function CalendarExport() {
 
         {note && <p className="text-[12px] text-accent">{note}</p>}
         {error && (
-          <div className="rise-in rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12px] leading-relaxed text-danger">
+          <div className="rise-in rounded-[var(--r-md)] border border-danger-line bg-danger-soft px-3.5 py-2.5 text-[14px] leading-[1.45] text-danger">
             {error}
           </div>
         )}
@@ -279,7 +279,7 @@ export default function CalendarExport() {
           />
           <span>
             ใส่ชื่อหัวข้อในปฏิทินด้วย
-            <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-3">
+            <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-3">
               ปิดไว้ถ้าไม่อยากให้ชื่อเรื่องที่เรียนไปอยู่บนเซิร์ฟเวอร์ — จะเห็นแค่
               &quot;ทวน 5 หัวข้อ&quot;
             </span>
@@ -289,8 +289,8 @@ export default function CalendarExport() {
 
       {/* ---- preview ---- */}
       {topics && (
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="mb-2 text-[11px] text-ink-3">
+        <div className="rounded-[var(--r-md)] border border-line bg-surface p-3">
+          <p className="mb-2 text-[12px] text-ink-3">
             ตัวอย่างที่จะได้ ({workDays.length} วันมีคิว จาก {settings.horizonDays} วัน)
           </p>
           {workDays.length === 0 ? (
@@ -325,13 +325,13 @@ export default function CalendarExport() {
               }),
             )
           }
-          className="press w-full rounded-xl border border-line py-2.5 text-[13px] font-medium text-ink-2 disabled:opacity-40"
+          className="btn btn-secondary w-full disabled:opacity-40"
         >
           หรือดาวน์โหลดเป็นไฟล์ .ics (ไม่อัปเดตเอง)
         </button>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-ink-3">
+      <p className="text-[12px] leading-relaxed text-ink-3">
         ตารางคำนวณโดยสมมติว่าคุณกด &quot;นึกออก&quot; ทุกครั้ง
         ถ้าลืมบ่อยกว่านั้นคิวจริงจะหนักกว่า · ปฏิทินอ่านอย่างเดียว
         ติ๊กว่าทบทวนแล้วต้องกลับมากดในแอป · iPhone ดึงข้อมูลใหม่ทุก 15 นาที–1 ชั่วโมง

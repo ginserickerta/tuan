@@ -83,7 +83,7 @@ export default function BackupPanel() {
       <button
         type="button"
         onClick={() => void onExport()}
-        className="press w-full rounded-xl bg-accent py-2.5 text-[13px] font-semibold text-accent-ink"
+        className="btn btn-primary w-full"
       >
         ดาวน์โหลดไฟล์สำรอง
       </button>
@@ -97,15 +97,15 @@ export default function BackupPanel() {
             const f = e.target.files?.[0];
             if (f) void onPick(f);
           }}
-          className="block w-full text-[12px] text-ink-3 file:mr-3 file:rounded-lg file:border-0 file:bg-surface-2 file:px-3 file:py-2 file:text-[12px] file:font-medium file:text-ink-2"
+          className="block w-full text-[12px] text-ink-3 file:mr-3 file:rounded-[var(--r-sm)] file:border-0 file:bg-surface-2 file:px-3 file:py-2 file:text-[12px] file:font-medium file:text-ink-2"
         />
-        <p className="mt-1.5 text-[11px] text-ink-3">
+        <p className="mt-1.5 text-[12px] text-ink-3">
           เลือกไฟล์ tuan-backup-*.json เพื่อกู้คืนหรือย้ายข้อมูลมาจากอีกเครื่อง
         </p>
       </div>
 
       {pending && (
-        <div className="rise-in space-y-2.5 rounded-xl border border-line bg-surface p-3">
+        <div className="rise-in space-y-2.5 rounded-[var(--r-md)] border border-line bg-surface p-3">
           <p className="text-[12px] leading-relaxed text-ink-2">
             <b className="text-ink">{pending.name}</b>
             <br />
@@ -118,7 +118,7 @@ export default function BackupPanel() {
               type="button"
               disabled={busy}
               onClick={() => void run("merge")}
-              className="press flex-1 rounded-lg bg-accent py-2 text-[12px] font-semibold text-accent-ink disabled:opacity-50"
+              className="btn btn-primary btn-sm flex-1"
             >
               เพิ่มเฉพาะที่ยังไม่มี
             </button>
@@ -126,12 +126,12 @@ export default function BackupPanel() {
               type="button"
               disabled={busy}
               onClick={() => void run("replace")}
-              className="press flex-1 rounded-lg border border-danger-line py-2 text-[12px] font-semibold text-danger disabled:opacity-40"
+              className="press min-h-11 flex-1 rounded-[var(--r-md)] border border-danger-line text-[14px] font-bold text-danger disabled:opacity-40"
             >
               แทนที่ทั้งหมด
             </button>
           </div>
-          <p className="text-[11px] leading-relaxed text-ink-3">
+          <p className="text-[12px] leading-relaxed text-ink-3">
             ย้ายเครื่อง → &quot;แทนที่ทั้งหมด&quot; · รวมหัวข้อจากอีกเครื่อง →
             &quot;เพิ่มเฉพาะที่ยังไม่มี&quot;
           </p>
@@ -139,12 +139,12 @@ export default function BackupPanel() {
       )}
 
       {status && (
-        <div className="rise-in rounded-xl border border-accent-line bg-accent-soft px-3 py-2.5 text-[12px] leading-relaxed text-accent">
+        <div className="rise-in rounded-[var(--r-md)] border border-accent-line bg-accent-soft px-3 py-2.5 text-[14px] leading-[1.45] text-accent">
           {status}
         </div>
       )}
       {error && (
-        <div className="rise-in rounded-xl border border-danger-line bg-danger-soft px-3 py-2.5 text-[12px] leading-relaxed text-danger">
+        <div className="rise-in rounded-[var(--r-md)] border border-danger-line bg-danger-soft px-3 py-2.5 text-[14px] leading-[1.45] text-danger">
           {error}
         </div>
       )}

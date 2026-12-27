@@ -1,22 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Anuphan, JetBrains_Mono } from "next/font/google";
+import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import AppInit from "@/components/AppInit";
 
-// Anuphan carries Thai and Latin in one contemporary humanist face; JetBrains
-// Mono exists purely so columns of minutes and day-counts stay aligned.
-const anuphan = Anuphan({
-  variable: "--font-anuphan",
+// Noto Sans Thai per DESIGN.md §2 — one family for Thai and Latin. Numbers
+// that sit in columns use tabular-nums (.tnum) instead of a separate mono face.
+const notoThai = Noto_Sans_Thai({
+  variable: "--font-noto-thai",
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -43,8 +36,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1, // prevent iOS zoom-on-input
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAFB" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E0D12" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121316" },
   ],
 };
 
@@ -52,11 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="th"
-      className={`${anuphan.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${notoThai.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AppInit />
-        <main className="flex-1 w-full max-w-lg mx-auto px-4 pt-5 pb-28">
+        <main className="flex-1 w-full max-w-lg mx-auto px-4 pt-6 pb-28">
           {children}
         </main>
         <BottomNav />

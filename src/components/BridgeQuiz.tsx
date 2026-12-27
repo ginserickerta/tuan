@@ -24,11 +24,11 @@ const CHOICE_LETTER = ["ก", "ข", "ค", "ง"];
 function Step({ n, title, desc }: { n: number; title: string; desc: string }) {
   return (
     <div className="flex items-baseline gap-2.5">
-      <span className="tnum grid h-5 w-5 shrink-0 place-items-center rounded-md bg-accent text-[11px] font-bold text-accent-ink">
+      <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-bold text-accent-ink">
         {n}
       </span>
       <div>
-        <p className="text-[13px] font-semibold">{title}</p>
+        <p className="text-[14px] font-semibold">{title}</p>
         <p className="mt-0.5 text-[12px] leading-relaxed text-ink-3">{desc}</p>
       </div>
     </div>
@@ -80,7 +80,7 @@ export default function BridgeQuiz({
   return (
     <div className="space-y-3">
       {/* ---- step 1: copy the prompt ---- */}
-      <div className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+      <div className="space-y-3 rounded-[var(--r-md)] border border-line bg-surface p-3.5">
         <Step
           n={1}
           title="คัดลอกคำสั่ง"
@@ -90,7 +90,7 @@ export default function BridgeQuiz({
         <button
           type="button"
           onClick={() => void copyPrompt()}
-          className="press w-full rounded-xl bg-accent py-2.5 text-[13px] font-semibold text-accent-ink"
+          className="btn btn-primary w-full"
         >
           {copied ? "คัดลอกแล้ว" : "คัดลอกคำสั่ง"}
         </button>
@@ -100,7 +100,7 @@ export default function BridgeQuiz({
             href="https://claude.ai/new"
             target="_blank"
             rel="noopener noreferrer"
-            className="press flex-1 rounded-lg border border-line py-2 text-center text-[12px] font-medium text-ink-2"
+            className="btn btn-secondary btn-sm flex-1"
           >
             เปิด claude.ai ↗
           </a>
@@ -108,7 +108,7 @@ export default function BridgeQuiz({
             type="button"
             onClick={() => setShowPrompt(!showPrompt)}
             aria-expanded={showPrompt}
-            className="press flex-1 rounded-lg border border-line py-2 text-[12px] font-medium text-ink-2"
+            className="btn btn-secondary btn-sm flex-1"
           >
             {showPrompt ? "ซ่อนคำสั่ง" : "ดู/คัดลอกเอง"}
           </button>
@@ -121,14 +121,14 @@ export default function BridgeQuiz({
               value={prompt}
               rows={8}
               onFocus={(e) => e.currentTarget.select()}
-              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-[11px] leading-relaxed text-ink-2"
+              className="w-full rounded-[var(--r-md)] border border-line bg-surface-2 px-3 py-2 font-mono text-[12px] leading-relaxed text-ink-2"
             />
           </div>
         </div>
       </div>
 
       {/* ---- step 2: paste the answer back ---- */}
-      <div className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+      <div className="space-y-3 rounded-[var(--r-md)] border border-line bg-surface p-3.5">
         <Step
           n={2}
           title="วางคำตอบกลับมา"
@@ -145,24 +145,24 @@ export default function BridgeQuiz({
           }}
           rows={5}
           placeholder='{ "questions": [ ... ] }'
-          className="w-full rounded-xl border border-line bg-surface px-3 py-2 font-mono text-[12px] leading-relaxed text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+          className="w-full rounded-[var(--r-md)] border border-line bg-surface px-3 py-2 font-mono text-[12px] leading-relaxed text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
         />
         <button
           type="button"
           disabled={!pasted.trim()}
           onClick={checkPaste}
-          className="press w-full rounded-xl bg-ink py-2.5 text-[13px] font-semibold text-bg disabled:bg-line-strong disabled:text-ink-3"
+          className="btn btn-secondary w-full"
         >
           ตรวจและแปลงเป็นควิซ
         </button>
 
         {error && (
-          <div className="rise-in rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12px] leading-relaxed text-danger">
+          <div className="rise-in rounded-[var(--r-md)] border border-danger-line bg-danger-soft px-3.5 py-2.5 text-[14px] leading-[1.45] text-danger">
             {error}
           </div>
         )}
         {warnings.length > 0 && (
-          <div className="rise-in space-y-1 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[12px] leading-relaxed text-warn">
+          <div className="rise-in space-y-1 rounded-[var(--r-md)] border border-warn-line bg-warn-soft px-3.5 py-2.5 text-[14px] leading-[1.45] text-warn">
             <p className="font-semibold">แก้ให้อัตโนมัติแล้ว:</p>
             {warnings.map((w, i) => (
               <p key={i}>• {w}</p>
@@ -174,23 +174,23 @@ export default function BridgeQuiz({
       {/* ---- step 3: preview ---- */}
       {questions && questions.length > 0 && (
         <div className="rise-in space-y-2">
-          <p className="text-[13px] font-semibold">
+          <p className="text-[14px] font-semibold">
             ได้ {questions.length} ข้อ — เช็กความถูกต้อง ลบข้อที่ไม่ดีได้
           </p>
           <ul className="space-y-2">
             {questions.map((q, i) => (
               <li
                 key={i}
-                className="space-y-2 rounded-xl border border-line bg-surface p-3"
+                className="space-y-2 rounded-[var(--r-md)] border border-line bg-surface p-3"
               >
-                <div className="flex items-center gap-1.5 text-[10px]">
-                  <span className="tnum rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                <div className="flex items-center gap-1.5 text-[12px]">
+                  <span className="tnum chip chip-neutral">
                     ระดับ {q.difficulty}
                   </span>
-                  <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                  <span className="chip chip-neutral">
                     {BLOOM_TH[q.bloom]}
                   </span>
-                  <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                  <span className="chip chip-neutral">
                     {TYPE_TH[q.type]}
                     {q.variants.length > 0 && ` +${q.variants.length} ชุดตัวเลข`}
                   </span>
@@ -210,7 +210,7 @@ export default function BridgeQuiz({
                     {q.choices.map((c, j) => (
                       <li
                         key={j}
-                        className={j === q.correctIndex ? "font-medium text-alevel" : ""}
+                        className={j === q.correctIndex ? "font-medium text-alevel-text" : ""}
                       >
                         {CHOICE_LETTER[j]}. <MathText text={c} />
                       </li>
@@ -218,7 +218,7 @@ export default function BridgeQuiz({
                   </ol>
                 )}
                 <p className="text-[12px] text-ink-2">
-                  <b className="text-alevel">เฉลย:</b> <MathText text={q.answer} />
+                  <b className="text-alevel-text">เฉลย:</b> <MathText text={q.answer} />
                 </p>
               </li>
             ))}
@@ -230,7 +230,7 @@ export default function BridgeQuiz({
         <button
           type="button"
           onClick={onCancel}
-          className="press flex-1 rounded-xl border border-line py-3 text-[13px] font-medium text-ink-2"
+          className="btn btn-secondary flex-1"
         >
           ข้ามควิซ
         </button>
@@ -238,7 +238,7 @@ export default function BridgeQuiz({
           type="button"
           disabled={!questions || questions.length === 0}
           onClick={() => questions && onConfirm(questions)}
-          className="press flex-1 rounded-xl bg-accent py-3 text-[13px] font-semibold text-accent-ink disabled:bg-line-strong disabled:text-ink-3"
+          className="btn btn-primary flex-1"
         >
           {confirmLabel}
         </button>

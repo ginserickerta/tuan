@@ -14,7 +14,7 @@ import {
 import type { ExamTrack } from "@/lib/scheduler/types";
 
 const FIELD =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[14px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none";
+  "w-full min-h-12 rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 py-3 text-[16px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none";
 
 export default function SubjectSelect({
   id = "subject",
@@ -80,7 +80,7 @@ export default function SubjectSelect({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-3"
+          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted"
         >
           <path d="m6 9 6 6 6-6" />
         </svg>

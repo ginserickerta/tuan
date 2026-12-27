@@ -32,7 +32,7 @@ export default function BackupReminder({ topicCount }: { topicCount: number }) {
   }
 
   return (
-    <div className="drop-in flex items-center justify-between gap-3 rounded-xl border border-warn-line bg-warn-soft px-3 py-2.5">
+    <div className="drop-in flex items-center justify-between gap-3 rounded-[var(--r-md)] border border-warn-line bg-warn-soft px-3 py-2.5">
       <p className="text-[12px] leading-snug text-warn">
         {daysSince === null
           ? "ยังไม่เคยสำรองข้อมูล"
@@ -43,7 +43,7 @@ export default function BackupReminder({ topicCount }: { topicCount: number }) {
         type="button"
         disabled={busy}
         onClick={() => void onBackup()}
-        className="press shrink-0 rounded-lg border border-warn-line px-2.5 py-1.5 text-[11px] font-semibold text-warn disabled:opacity-50"
+        className="press min-h-11 shrink-0 rounded-[var(--r-md)] border border-warn-line px-3.5 text-[14px] font-bold text-warn disabled:opacity-50"
       >
         {busy ? "…" : "สำรองตอนนี้"}
       </button>

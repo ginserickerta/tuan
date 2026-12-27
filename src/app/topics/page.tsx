@@ -11,17 +11,18 @@ import BridgeQuiz from "@/components/BridgeQuiz";
 import BackupPanel from "@/components/BackupPanel";
 import CalendarExport from "@/components/CalendarExport";
 import LoadForecastChart from "@/components/LoadForecastChart";
+import { ListPageSkeleton } from "@/components/Skeleton";
 import type { ExamTrack, Topic } from "@/lib/scheduler/types";
 
 const TRACK: Record<ExamTrack, string> = {
   TGAT_TPAT: "bg-tgat-soft text-tgat",
-  ALEVEL: "bg-alevel-soft text-alevel",
+  ALEVEL: "bg-alevel-soft text-alevel-text",
 };
 
 function dueLabel(t: Topic, today: string): { text: string; cls: string } {
   const d = diffDays(today, t.dueDate);
-  if (d < 0) return { text: `ค้าง ${-d} วัน`, cls: "text-danger font-semibold" };
-  if (d === 0) return { text: "วันนี้", cls: "text-accent font-semibold" };
+  if (d < 0) return { text: `ค้าง ${-d} วัน`, cls: "text-danger font-bold" };
+  if (d === 0) return { text: "วันนี้", cls: "text-accent-dark font-bold" };
   return { text: formatThai(t.dueDate), cls: "text-ink-3" };
 }
 
@@ -44,12 +45,12 @@ function Section({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border-t border-line pt-3">
+    <div className="border-t border-line pt-2">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="press flex w-full items-center justify-between text-[13px] font-medium text-ink-2"
+        className="press flex min-h-12 w-full items-center justify-between text-[16px] font-bold text-ink"
       >
         {title}
         <svg
@@ -62,7 +63,7 @@ function Section({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden
-          className="text-ink-3 transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+          className="rotate-indicator text-muted"
           style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
         >
           <path d="m6 9 6 6 6-6" />
@@ -70,7 +71,7 @@ function Section({
       </button>
       <div className="disclosure" data-open={open}>
         <div>
-          <div className="pt-3">{children}</div>
+          <div className="pb-2 pt-1">{children}</div>
         </div>
       </div>
     </div>
@@ -92,23 +93,23 @@ export default function TopicsPage() {
   }, []);
 
   if (!topics)
-    return <p className="mt-10 text-center text-sm text-ink-3">กำลังโหลด…</p>;
+    return <ListPageSkeleton rows={4} />;
 
   // Full-screen bridge flow for one topic
   if (quizFor) {
     const existing = quizCounts?.get(quizFor.id!) ?? 0;
     return (
-      <div className="page-in space-y-4">
-        <h1 className="text-[22px] font-bold tracking-tight">เพิ่มควิซให้หัวข้อนี้</h1>
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <p className="text-[16px] font-semibold leading-snug">{quizFor.title}</p>
+      <div className="page-in space-y-6">
+        <h1 className="t-h2">เพิ่มควิซให้หัวข้อนี้</h1>
+        <div className="card p-4">
+          <p className="t-h3">{quizFor.title}</p>
           <p className="mt-1 text-[12px] text-ink-3">
             {quizFor.subject}
             {existing > 0 && ` · มีควิซอยู่แล้ว ${existing} ข้อ (ชุดใหม่จะแทนที่ของเดิม)`}
           </p>
         </div>
         {quizFor.notes.trim().length < 40 ? (
-          <div className="rounded-xl border border-warn-line bg-warn-soft px-3 py-2.5 text-[13px] leading-relaxed text-warn">
+          <div className="rounded-[var(--r-md)] border border-warn-line bg-warn-soft px-3 py-2.5 text-[14px] leading-relaxed text-warn">
             หัวข้อนี้ยังไม่มีโน้ต (หรือสั้นเกินไป) — ต้องมีเนื้อหาก่อนถึงจะออกข้อสอบได้
             กลับไปเพิ่มโน้ตในหัวข้อนี้ก่อน
           </div>
@@ -132,7 +133,7 @@ export default function TopicsPage() {
         <button
           type="button"
           onClick={() => setQuizFor(null)}
-          className="press w-full py-2 text-[13px] text-ink-3"
+          className="btn-text w-full"
         >
           ← กลับไปคลัง
         </button>
@@ -148,10 +149,10 @@ export default function TopicsPage() {
   const archived = topics.filter((t) => t.archived).filter((t) => matchesSearch(t, q));
 
   return (
-    <div className="page-in space-y-4">
+    <div className="page-in space-y-6">
       <header className="flex items-baseline justify-between">
-        <h1 className="text-[22px] font-bold tracking-tight">คลังหัวข้อ</h1>
-        <span className="tnum text-[13px] text-ink-3">{active.length} หัวข้อ</span>
+        <h1 className="t-h2">คลังหัวข้อ</h1>
+        <span className="tnum text-[14px] text-ink-3">{active.length} หัวข้อ</span>
       </header>
 
       {topics.length > 0 && (
@@ -165,7 +166,7 @@ export default function TopicsPage() {
             strokeWidth="2"
             strokeLinecap="round"
             aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
           >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
@@ -174,24 +175,24 @@ export default function TopicsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ค้นหาชื่อหัวข้อ วิชา หรือเนื้อหาโน้ต"
-            className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-[14px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
+            className="min-h-12 w-full rounded-[var(--r-md)] border border-line-strong bg-surface py-3 pl-10 pr-3.5 text-[16px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none"
           />
         </div>
       )}
 
       {topics.length === 0 && (
-        <p className="py-12 text-center text-[13px] text-ink-3">
+        <p className="card px-6 py-12 text-center text-[14px] text-ink-2">
           ยังไม่มีหัวข้อ — เริ่มที่แท็บ &quot;เพิ่มหัวข้อ&quot;
         </p>
       )}
 
       {topics.length > 0 && q && active.length === 0 && archived.length === 0 && (
-        <p className="py-12 text-center text-[13px] text-ink-3">
+        <p className="py-12 text-center text-[14px] text-ink-3">
           ไม่พบหัวข้อที่ตรงกับ &quot;{search.trim()}&quot;
         </p>
       )}
 
-      <ul className="space-y-1.5">
+      <ul className="space-y-3">
         {active.map((t) => {
           const due = dueLabel(t, today);
           const open = expanded === t.id;
@@ -199,29 +200,29 @@ export default function TopicsPage() {
           return (
             <li
               key={t.id}
-              className="overflow-hidden rounded-xl border border-line bg-surface px-3 py-2.5"
+              className="card overflow-hidden px-4 py-3.5"
             >
               <button
                 type="button"
-                className="w-full text-left"
+                className="press min-h-11 w-full text-left"
                 onClick={() => setExpanded(open ? null : t.id!)}
                 aria-expanded={open}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex-1 text-[14px] font-medium leading-snug">
+                  <span className="flex-1 text-[16px] font-bold leading-[1.35]">
                     {t.title}
                   </span>
-                  <span className={`shrink-0 text-[11px] ${due.cls}`}>{due.text}</span>
+                  <span className={`shrink-0 text-[12px] ${due.cls}`}>{due.text}</span>
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
-                  <span className={`rounded-md px-1.5 py-0.5 font-semibold ${TRACK[t.examTrack]}`}>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px]">
+                  <span className={`chip ${TRACK[t.examTrack]}`}>
                     {EXAM_LABELS[t.examTrack]}
                   </span>
-                  <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                  <span className="chip chip-neutral">
                     {t.subject}
                   </span>
                   {quizCount > 0 && (
-                    <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                    <span className="chip chip-neutral">
                       ควิซ {quizCount} ข้อ
                     </span>
                   )}
@@ -234,9 +235,9 @@ export default function TopicsPage() {
 
               <div className="disclosure" data-open={open}>
                 <div>
-                  <div className="mt-2.5 space-y-2.5 border-t border-line pt-2.5">
+                  <div className="mt-3 space-y-3 border-t border-line pt-3">
                     {t.notes && (
-                      <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-ink-2">
+                      <p className="whitespace-pre-wrap text-[14px] leading-[1.65] text-ink-2">
                         {t.notes}
                       </p>
                     )}
@@ -244,14 +245,14 @@ export default function TopicsPage() {
                       <button
                         type="button"
                         onClick={() => setQuizFor(t)}
-                        className="press rounded-lg bg-accent-soft px-3 py-1.5 text-[11px] font-semibold text-accent"
+                        className="press inline-flex min-h-11 items-center rounded-[var(--r-md)] bg-accent-soft px-4 text-[14px] font-bold text-accent-dark"
                       >
                         {quizCount > 0 ? "สร้างควิซใหม่" : "เพิ่มควิซ"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setArchived(t.id!, true)}
-                        className="press rounded-lg bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-ink-2"
+                        className="press inline-flex min-h-11 items-center rounded-[var(--r-md)] bg-surface-2 px-4 text-[14px] font-bold text-ink-2"
                       >
                         เก็บเข้ากรุ
                       </button>
@@ -260,7 +261,7 @@ export default function TopicsPage() {
                         onClick={() => {
                           if (confirm(`ลบ "${t.title}" ถาวร?`)) void deleteTopic(t.id!);
                         }}
-                        className="press rounded-lg bg-danger-soft px-3 py-1.5 text-[11px] font-medium text-danger"
+                        className="press inline-flex min-h-11 items-center rounded-[var(--r-md)] bg-danger-soft px-4 text-[14px] font-bold text-danger"
                       >
                         ลบ
                       </button>
@@ -279,13 +280,13 @@ export default function TopicsPage() {
             {archived.map((t) => (
               <li
                 key={t.id}
-                className="flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-[var(--r-md)] bg-surface-2 px-3.5 py-2.5"
               >
-                <span className="text-[13px] text-ink-2">{t.title}</span>
+                <span className="text-[14px] text-ink-2">{t.title}</span>
                 <button
                   type="button"
                   onClick={() => setArchived(t.id!, false)}
-                  className="press shrink-0 rounded-lg border border-line bg-surface px-3 py-1.5 text-[11px] font-medium text-ink-2"
+                  className="btn btn-secondary btn-sm shrink-0"
                 >
                   เอากลับมา
                 </button>
@@ -296,7 +297,7 @@ export default function TopicsPage() {
       )}
 
       <Section title="พยากรณ์โหลด 30 วัน">
-        <div className="rounded-xl border border-line bg-surface p-3">
+        <div className="rounded-[var(--r-md)] border border-line bg-surface p-3">
           <LoadForecastChart />
         </div>
       </Section>

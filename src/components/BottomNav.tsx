@@ -9,14 +9,14 @@ const TABS = [
 ] as const;
 
 /** Line icons drawn at one weight — no emoji, which render differently per OS. */
-function TabIcon({ href, active }: { href: string; active: boolean }) {
+function TabIcon({ href }: { href: string }) {
   const common = {
-    width: 21,
-    height: 21,
+    width: 24,
+    height: 24,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: active ? 1.9 : 1.6,
+    strokeWidth: 2,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     "aria-hidden": true,
@@ -51,13 +51,13 @@ export default function BottomNav() {
   );
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
       <div className="relative max-w-lg mx-auto flex">
         {/* One indicator that slides between tabs — transform only, so the bar
             never re-lays out while it moves. */}
         <span
           aria-hidden
-          className="absolute top-0 h-[2px] rounded-full bg-accent transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+          className="absolute top-0 h-[3px] rounded-full bg-accent transition-transform [transition-duration:var(--t-base)] [transition-timing-function:var(--ease)]"
           style={{
             width: `${100 / TABS.length}%`,
             transform: `translateX(${activeIndex * 100}%)`,
@@ -70,11 +70,11 @@ export default function BottomNav() {
               key={t.href}
               href={t.href}
               aria-current={active ? "page" : undefined}
-              className={`press flex-1 flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
-                active ? "text-accent" : "text-ink-3"
+              className={`press flex min-h-14 flex-1 flex-col items-center justify-center gap-1 py-2 text-[12px] font-semibold ${
+                active ? "text-accent-dark" : "text-ink-2"
               }`}
             >
-              <TabIcon href={t.href} active={active} />
+              <TabIcon href={t.href} />
               {t.label}
             </Link>
           );

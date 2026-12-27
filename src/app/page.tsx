@@ -16,12 +16,13 @@ import { EXAM_LABELS } from "@/lib/scheduler/config";
 import GradeButtons from "@/components/GradeButtons";
 import QuizSession from "@/components/QuizSession";
 import BackupReminder from "@/components/BackupReminder";
+import { ListPageSkeleton } from "@/components/Skeleton";
 import type { ExamTrack, Grade, QuizQuestion } from "@/lib/scheduler/types";
 
 /** Color is data here: violet = TGAT/TPAT, teal = A-Level. */
 const TRACK: Record<ExamTrack, { chip: string; dot: string }> = {
   TGAT_TPAT: { chip: "bg-tgat-soft text-tgat", dot: "bg-tgat" },
-  ALEVEL: { chip: "bg-alevel-soft text-alevel", dot: "bg-alevel" },
+  ALEVEL: { chip: "bg-alevel-soft text-alevel-text", dot: "bg-alevel" },
 };
 
 /** How long the graded row gets to leave before the queue re-orders. */
@@ -40,9 +41,9 @@ function prefersReduce(): boolean {
 function Countdown({ track, days }: { track: ExamTrack; days: number }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${TRACK[track].dot}`} />
-      <span className="tnum text-[15px] font-semibold leading-none">{days}</span>
-      <span className="text-[11px] text-ink-3">วัน · {EXAM_LABELS[track]}</span>
+      <span className={`h-2 w-2 shrink-0 self-center rounded-full ${TRACK[track].dot}`} />
+      <span className="tnum text-[16px] font-bold leading-none">{days}</span>
+      <span className="text-[12px] text-ink-3">วัน · {EXAM_LABELS[track]}</span>
     </div>
   );
 }
@@ -80,7 +81,7 @@ export default function TodayPage() {
   }, [today]);
 
   if (!data)
-    return <p className="mt-10 text-center text-sm text-ink-3">กำลังโหลด…</p>;
+    return <ListPageSkeleton />;
 
   const { plan, topicCount } = data;
   // null means "whatever is at the head" — the live query re-runs after each
@@ -129,13 +130,13 @@ export default function TodayPage() {
   }
 
   return (
-    <div className="page-in space-y-4">
+    <div className="page-in space-y-6">
       {/* Header: date + exam countdowns */}
-      <header className="space-y-2.5">
+      <header className="space-y-2">
         <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-[22px] font-bold tracking-tight">{formatThai(today)}</h1>
+          <h1 className="t-h2">{formatThai(today)}</h1>
           {doneCount > 0 && (
-            <span className="tnum text-[11px] text-ink-3">
+            <span className="tnum text-[12px] text-ink-3">
               ทบทวนแล้ว {doneCount}
             </span>
           )}
@@ -150,23 +151,23 @@ export default function TodayPage() {
 
       {/* Mode banners */}
       {plan.flashMode && (
-        <div className="drop-in rounded-xl border border-danger-line bg-danger-soft px-3 py-2.5 text-[13px] text-danger">
+        <div className="drop-in rounded-[var(--r-md)] border border-danger-line bg-danger-soft px-3 py-2.5 text-[14px] text-danger">
           <b className="font-semibold">โหมดกู้คิว</b> — งานค้างเยอะ
           ทุกหัวข้อถูกบีบเหลือทบทวนเร็ว 1 นาที เพื่อเคลียร์คิวให้ทัน
         </div>
       )}
       {plan.crunchMode && !plan.flashMode && (
-        <div className="drop-in rounded-xl border border-accent-line bg-accent-soft px-3 py-2.5 text-[13px] text-accent">
+        <div className="drop-in rounded-[var(--r-md)] border border-accent-line bg-accent-soft px-3 py-2.5 text-[14px] text-accent-dark">
           <b className="font-semibold">ช่วงโค้งสุดท้าย TGAT/TPAT</b> — ระบบให้ TGAT
           มาก่อน แต่กัน 20% ของเวลาไว้ให้ A-Level เสมอ
         </div>
       )}
 
       {/* Time budget */}
-      <div className="rounded-xl border border-line bg-surface px-3.5 py-3">
-        <div className="mb-2 flex items-baseline justify-between text-[11px]">
+      <div className="card px-4 py-3.5">
+        <div className="mb-2.5 flex items-baseline justify-between text-[12px]">
           <span className="text-ink-2">
-            <span className="tnum text-[13px] font-semibold text-ink">
+            <span className="tnum text-[14px] font-semibold text-ink">
               {plan.usedMinutes}
             </span>
             <span className="tnum text-ink-3"> / {plan.capMinutes}</span> นาที
@@ -176,17 +177,17 @@ export default function TodayPage() {
             {plan.overflowCount > 0 && ` · +${plan.overflowCount} ไว้พรุ่งนี้`}
           </span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+        <div className="progress">
           <div
-            className={`fill h-full rounded-full ${plan.flashMode ? "bg-danger" : "bg-accent"}`}
-            style={{ width: "100%", transform: `scaleX(${usedPct})` }}
+            className={`progress-fill ${plan.flashMode ? "bg-danger-fill" : ""}`}
+            style={{ transform: `scaleX(${usedPct})` }}
           />
         </div>
       </div>
 
       {/* Today's queue — every topic, graded where it sits */}
       {plan.items.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {plan.items.map((item) => {
             const open = current?.topic.id === item.topic.id;
             const late = diffDays(item.topic.dueDate, today);
@@ -194,10 +195,8 @@ export default function TodayPage() {
             return (
               <li
                 key={item.topic.id}
-                className={`overflow-hidden rounded-2xl border bg-surface transition-[border-color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
-                  open
-                    ? "border-accent-line shadow-[var(--shadow-card)]"
-                    : "border-line"
+                className={`card overflow-hidden [transition:border-color_var(--t-base)_var(--ease),box-shadow_var(--t-base)_var(--ease)] ${
+                  open ? "border-accent-line shadow-[var(--shadow-md)]" : ""
                 } ${open && leaving ? "card-leaving" : ""}`}
               >
                 <button
@@ -205,26 +204,26 @@ export default function TodayPage() {
                   onClick={() => toggle(item.topic.id!)}
                   aria-expanded={open}
                   disabled={leaving}
-                  className="press flex w-full items-start gap-2.5 px-3.5 py-3 text-left"
+                  className="press flex min-h-11 w-full items-start gap-3 px-4 py-3.5 text-left"
                 >
                   <span
-                    className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${TRACK[item.topic.examTrack].dot}`}
+                    className={`mt-2 h-2 w-2 shrink-0 rounded-full ${TRACK[item.topic.examTrack].dot}`}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-semibold leading-snug tracking-tight text-balance">
+                    <span className="block text-[16px] font-bold leading-[1.35] text-balance">
                       {item.topic.title}
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px]">
                       <span
-                        className={`rounded-md px-1.5 py-0.5 font-semibold ${TRACK[item.topic.examTrack].chip}`}
+                        className={`chip ${TRACK[item.topic.examTrack].chip}`}
                       >
                         {EXAM_LABELS[item.topic.examTrack]}
                       </span>
-                      <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                      <span className="chip chip-neutral">
                         {item.topic.subject}
                       </span>
                       {item.isCram && (
-                        <span className="rounded-md bg-danger-soft px-1.5 py-0.5 font-semibold text-danger">
+                        <span className="chip bg-danger-soft text-danger">
                           โค้งสุดท้าย
                         </span>
                       )}
@@ -233,7 +232,7 @@ export default function TodayPage() {
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5">
                     {late > 0 && (
-                      <span className="tnum text-[11px] font-semibold text-danger">
+                      <span className="tnum text-[12px] font-semibold text-danger">
                         ค้าง {late} วัน
                       </span>
                     )}
@@ -247,7 +246,7 @@ export default function TodayPage() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden
-                      className="mt-0.5 text-ink-3 transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                      className="rotate-indicator mt-0.5 text-muted"
                       style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
                     >
                       <path d="m6 9 6 6 6-6" />
@@ -258,7 +257,7 @@ export default function TodayPage() {
                 <div className="disclosure" data-open={open}>
                   <div>
                     {open && (
-                      <div className="space-y-3 px-3.5 pb-3.5">
+                      <div className="space-y-3 px-4 pb-4">
                         {!quizFinished ? (
                           <QuizSession
                             key={item.topic.id}
@@ -269,7 +268,7 @@ export default function TodayPage() {
                         ) : (
                           <>
                             {pool.length === 0 && (
-                              <p className="text-xs text-ink-3">
+                              <p className="text-[14px] text-ink-2">
                                 {item.topic.subjectType === "calculation"
                                   ? "ลองทำโจทย์เรื่องนี้ 1–3 ข้อก่อน แล้วค่อยให้คะแนน"
                                   : "พยายามนึกเนื้อหาให้ได้ก่อน แล้วค่อยเปิดโน้ตเช็ก"}
@@ -278,14 +277,14 @@ export default function TodayPage() {
 
                             {item.topic.notes &&
                               (showNotes ? (
-                                <div className="rise-in whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-[13px] leading-relaxed text-ink-2">
+                                <div className="rise-in whitespace-pre-wrap rounded-[var(--r-md)] bg-surface-2 p-3.5 text-[16px] leading-[1.65] text-ink">
                                   {item.topic.notes}
                                 </div>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => setShowNotes(true)}
-                                  className="press w-full rounded-xl border border-dashed border-line-strong py-2.5 text-[13px] text-ink-2"
+                                  className="press min-h-11 w-full rounded-[var(--r-md)] border border-dashed border-line-strong text-[14px] font-medium text-ink-2"
                                 >
                                   เปิดโน้ตเช็กคำตอบ
                                 </button>
@@ -313,33 +312,33 @@ export default function TodayPage() {
           })}
         </ul>
       ) : (
-        <div className="card-in rounded-2xl border border-line bg-surface px-6 py-12 text-center">
+        <div className="card card-in px-6 py-12 text-center">
           {doneCount > 0 ? (
             <>
-              <p className="text-[17px] font-semibold">
+              <p className="t-h3">
                 เสร็จแล้ว — ทบทวนไป {doneCount} หัวข้อ
               </p>
-              <p className="mt-1.5 text-[13px] text-ink-3">
+              <p className="mt-1.5 text-[14px] text-ink-2">
                 พรุ่งนี้มาต่อ ความสม่ำเสมอคือทั้งหมดของเกมนี้
               </p>
             </>
           ) : topicCount === 0 ? (
             <>
-              <p className="text-[17px] font-semibold">ยังไม่มีหัวข้อเลย</p>
-              <p className="mt-1.5 text-[13px] text-ink-3">
+              <p className="t-h3">ยังไม่มีหัวข้อเลย</p>
+              <p className="mt-1.5 text-[14px] text-ink-2">
                 เรียนอะไรมาวันนี้? เริ่มจากหัวข้อแรกได้เลย
               </p>
               <Link
                 href="/add"
-                className="press mt-4 inline-block rounded-xl bg-accent px-5 py-2.5 text-[13px] font-semibold text-accent-ink"
+                className="btn btn-primary mt-5"
               >
                 เพิ่มหัวข้อแรก
               </Link>
             </>
           ) : (
             <>
-              <p className="text-[17px] font-semibold">วันนี้ไม่มีอะไรต้องทบทวน</p>
-              <p className="mt-1.5 text-[13px] text-ink-3">
+              <p className="t-h3">วันนี้ไม่มีอะไรต้องทบทวน</p>
+              <p className="mt-1.5 text-[14px] text-ink-2">
                 ทุกหัวข้อยังอยู่ในช่วงจำได้ — ไปเรียนเรื่องใหม่ได้เลย
               </p>
             </>

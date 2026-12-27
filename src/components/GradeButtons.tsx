@@ -16,13 +16,13 @@ const REVIEW_LABELS: Record<Grade, { label: string; sub: string }> = {
   4: { label: "ง่ายมาก", sub: "" },
 };
 
-// A semantic ramp that lands on the two brand hues at the good end, so the
-// palette stays at four colors total instead of inventing a fifth.
+// Semantic ramp from DESIGN.md: danger → warning → success → brand. Each button
+// also carries its label, so the grade never depends on color alone.
 const COLORS: Record<Grade, string> = {
   1: "bg-danger-soft text-danger border-danger-line",
   2: "bg-warn-soft text-warn border-warn-line",
-  3: "bg-alevel-soft text-alevel border-transparent",
-  4: "bg-accent-soft text-accent border-accent-line",
+  3: "bg-success-soft text-success border-transparent",
+  4: "bg-accent-soft text-accent-dark border-accent-line",
 };
 
 export default function GradeButtons({
@@ -46,18 +46,18 @@ export default function GradeButtons({
           type="button"
           disabled={disabled}
           onClick={() => onGrade(g)}
-          className={`press rounded-xl border px-1 py-2.5 text-center disabled:opacity-40 ${COLORS[g]}`}
+          className={`press min-h-14 rounded-[var(--r-md)] border px-1 py-2.5 text-center disabled:opacity-40 ${COLORS[g]}`}
         >
-          <div className="text-[13px] font-semibold leading-tight">
+          <div className="text-[14px] font-bold leading-tight">
             {labels[g].label}
           </div>
           {labels[g].sub && (
-            <div className="text-[10px] leading-tight opacity-70">
+            <div className="text-[12px] font-medium leading-tight">
               {labels[g].sub}
             </div>
           )}
           {hints?.[g] && (
-            <div className="tnum mt-1 text-[10px] opacity-65">{hints[g]}</div>
+            <div className="tnum mt-1 text-[12px] font-medium">{hints[g]}</div>
           )}
         </button>
       ))}

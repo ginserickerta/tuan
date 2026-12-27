@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { forecast } from "@/lib/scheduler/forecast";
 import { todayISO, parseISO, formatThai } from "@/lib/scheduler/dates";
 import { CAP_WEEKEND_MIN } from "@/lib/scheduler/config";
+import { Skeleton } from "./Skeleton";
 
 const HORIZON_DAYS = 30;
 const CHART_HEIGHT = 92; // px
@@ -15,7 +16,7 @@ const LABEL_EVERY = 5;
 export default function LoadForecastChart() {
   const topics = useLiveQuery(() => db.topics.toArray(), []);
 
-  if (!topics) return <p className="text-[12px] text-ink-3">กำลังคำนวณ…</p>;
+  if (!topics) return <Skeleton className="h-32 w-full" />;
 
   const days = forecast(topics, todayISO(), HORIZON_DAYS);
   if (days.every((d) => d.count === 0)) {
@@ -32,7 +33,7 @@ export default function LoadForecastChart() {
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-baseline justify-between gap-3 text-[11px]">
+      <div className="flex items-baseline justify-between gap-3 text-[12px]">
         <span className="text-ink-2">
           รวม{" "}
           <span className="tnum font-semibold text-ink">~{totalMinutes}</span> นาที
@@ -67,7 +68,7 @@ export default function LoadForecastChart() {
               <div
                 className={`absolute inset-x-0 bottom-0 rounded-t-[2px] ${
                   d.flashMode
-                    ? "bg-danger"
+                    ? "bg-danger-fill"
                     : d.count > 0
                       ? "bg-accent"
                       : "bg-surface-2"
@@ -79,7 +80,7 @@ export default function LoadForecastChart() {
         })}
       </div>
 
-      <div className="tnum flex text-[9px] text-ink-3">
+      <div className="tnum flex text-[12px] text-ink-3">
         {days.map((d, i) => (
           <div key={d.date} className="flex-1 text-center">
             {i % LABEL_EVERY === 0 ? parseISO(d.date).getDate() : ""}
@@ -87,7 +88,7 @@ export default function LoadForecastChart() {
         ))}
       </div>
 
-      <p className="text-[11px] leading-relaxed text-ink-3">
+      <p className="text-[12px] leading-relaxed text-ink-3">
         วันที่หนักสุด: {formatThai(busiest.date)} ({busiest.count} หัวข้อ ·{" "}
         {busiest.minutes} นาที) · เส้นประคือเพดานของวันนั้น · คำนวณโดยสมมติว่ากด
         &quot;นึกออก&quot; ทุกครั้งเหมือนที่ใช้สร้างปฏิทิน

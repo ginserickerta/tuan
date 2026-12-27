@@ -33,7 +33,7 @@ export default function AppInit() {
 
   if (!offline) return null;
   return (
-    <div className="drop-in sticky top-0 z-40 bg-ink py-1 text-center text-[11px] text-bg">
+    <div className="drop-in sticky top-0 z-40 bg-ink py-1 text-center text-[12px] text-bg">
       ออฟไลน์ — ทบทวนต่อได้ ข้อมูลบันทึกในเครื่อง
     </div>
   );

@@ -24,9 +24,9 @@ const TYPE_OPTIONS: { value: SubjectType; label: string }[] = [
 
 const CHOICE_LETTER = ["ก", "ข", "ค", "ง"];
 const FIELD =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[14px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none";
-const PILL_ON = "border-accent bg-accent-soft text-accent";
-const PILL_OFF = "border-line bg-surface text-ink-2";
+  "w-full min-h-12 rounded-[var(--r-md)] border border-line-strong bg-surface px-3.5 py-3 text-[16px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none";
+const PILL_ON = "border-accent bg-accent-soft text-accent-dark";
+const PILL_OFF = "border-line-strong bg-surface text-ink-2";
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -131,15 +131,15 @@ export default function PhotoFlow() {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="rise-in rounded-xl border border-danger-line bg-danger-soft px-3 py-2.5 text-[13px] leading-relaxed text-danger">
+        <div className="rise-in rounded-[var(--r-md)] border border-danger-line bg-danger-soft px-3 py-2.5 text-[14px] leading-relaxed text-danger">
           {error}
         </div>
       )}
 
       {/* ---------- STEP: photos ---------- */}
       {step === "photos" && (
-        <div className="rise-in space-y-4">
-          <p className="text-[13px] leading-relaxed text-ink-2">
+        <div className="rise-in space-y-5">
+          <p className="text-[14px] leading-relaxed text-ink-2">
             ถ่ายหน้าสมุดที่เรียนวันนี้ (ได้สูงสุด 3 รูปต่อหัวข้อ) —
             ระบบจะถอดความ + สร้างควิซระดับข้อสอบจริงให้
           </p>
@@ -158,13 +158,13 @@ export default function PhotoFlow() {
                 <img
                   src={img.previewUrl}
                   alt={`รูปที่ ${i + 1}`}
-                  className="h-full w-full rounded-xl border border-line object-cover"
+                  className="h-full w-full rounded-[var(--r-md)] border border-line object-cover"
                 />
                 <button
                   type="button"
                   onClick={() => setImages(images.filter((_, j) => j !== i))}
                   aria-label={`ลบรูปที่ ${i + 1}`}
-                  className="press absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-[11px] text-bg"
+                  className="press absolute -right-2 -top-2 grid h-8 w-8 place-items-center rounded-full bg-ink text-[14px] text-bg shadow-[var(--shadow-sm)]"
                 >
                   ✕
                 </button>
@@ -174,7 +174,7 @@ export default function PhotoFlow() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="press grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-line-strong text-2xl text-ink-3"
+                className="press grid aspect-[3/4] place-items-center rounded-[var(--r-md)] border-2 border-dashed border-line-strong text-2xl text-ink-3"
               >
                 +
               </button>
@@ -184,7 +184,7 @@ export default function PhotoFlow() {
             type="button"
             disabled={images.length === 0}
             onClick={extract}
-            className="press w-full rounded-xl bg-accent py-3 text-[14px] font-semibold text-accent-ink disabled:bg-line-strong disabled:text-ink-3"
+            className="btn btn-primary w-full"
           >
             ถอดความจากรูป
           </button>
@@ -193,7 +193,7 @@ export default function PhotoFlow() {
 
       {/* ---------- STEP: extracting / generating ---------- */}
       {(step === "extracting" || step === "generating") && (
-        <div className="rise-in rounded-2xl border border-line bg-surface px-6 py-10 text-center">
+        <div className="rise-in card px-6 py-10 text-center">
           {/* three dots that breathe — a progress hint, not a spinner claiming
               to know a percentage it can't know */}
           <div className="mb-3 flex justify-center gap-1.5" aria-hidden>
@@ -205,7 +205,7 @@ export default function PhotoFlow() {
               />
             ))}
           </div>
-          <p className="text-[13px] leading-relaxed text-ink-2">
+          <p className="text-[14px] leading-relaxed text-ink-2">
             {step === "extracting"
               ? "กำลังอ่านลายมือ + ถอดความ… (~20-40 วินาที)"
               : "กำลังออกข้อสอบ 8 ข้อจากโน้ตของคุณ… (~30-60 วินาที)"}
@@ -215,13 +215,13 @@ export default function PhotoFlow() {
 
       {/* ---------- STEP: edit ---------- */}
       {step === "edit" && (
-        <div className="rise-in space-y-4">
-          <div className="rounded-xl border border-warn-line bg-warn-soft px-3 py-2.5 text-[12px] leading-relaxed text-warn">
+        <div className="rise-in space-y-5">
+          <div className="rounded-[var(--r-md)] border border-warn-line bg-warn-soft px-3 py-2.5 text-[14px] leading-[1.45] text-warn">
             <b className="font-semibold">เช็กก่อนไปต่อ</b> — OCR ลายมืออาจอ่านพลาดบางจุด
             แก้ตรงนี้ครั้งเดียว ควิซและการทบทวนทุกครั้งหลังจากนี้จะอิงข้อความนี้
           </div>
           <div>
-            <label className="mb-1.5 block text-[13px] font-semibold">หัวข้อ</label>
+            <label className="mb-2 block text-[14px] font-bold">หัวข้อ</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -230,7 +230,7 @@ export default function PhotoFlow() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1.5 block text-[13px] font-semibold">วิชา</label>
+              <label className="mb-2 block text-[14px] font-bold">วิชา</label>
               <SubjectSelect
                 id="photo-subject"
                 value={subject}
@@ -239,7 +239,7 @@ export default function PhotoFlow() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[13px] font-semibold">สนามสอบ</label>
+              <label className="mb-2 block text-[14px] font-bold">สนามสอบ</label>
               <div className="grid grid-cols-2 gap-1.5">
                 {(["TGAT_TPAT", "ALEVEL"] as const).map((v) => (
                   <button
@@ -247,7 +247,7 @@ export default function PhotoFlow() {
                     type="button"
                     onClick={() => setExamTrack(v)}
                     aria-pressed={examTrack === v}
-                    className={`press rounded-xl border px-1 py-2.5 text-[12px] font-semibold ${
+                    className={`press min-h-12 rounded-[var(--r-md)] border px-1 py-2.5 text-[14px] font-bold ${
                       examTrack === v ? PILL_ON : PILL_OFF
                     }`}
                   >
@@ -258,7 +258,7 @@ export default function PhotoFlow() {
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-[13px] font-semibold">ประเภทเนื้อหา</label>
+            <label className="mb-2 block text-[14px] font-bold">ประเภทเนื้อหา</label>
             <div className="grid grid-cols-3 gap-2">
               {TYPE_OPTIONS.map((o) => (
                 <button
@@ -266,7 +266,7 @@ export default function PhotoFlow() {
                   type="button"
                   onClick={() => setSubjectType(o.value)}
                   aria-pressed={subjectType === o.value}
-                  className={`press rounded-xl border px-2 py-2.5 text-[13px] font-semibold ${
+                  className={`press min-h-12 rounded-[var(--r-md)] border px-2 py-2.5 text-[14px] font-bold ${
                     subjectType === o.value ? PILL_ON : PILL_OFF
                   }`}
                 >
@@ -276,7 +276,7 @@ export default function PhotoFlow() {
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-[13px] font-semibold">
+            <label className="mb-2 block text-[14px] font-bold">
               เนื้อหาที่ถอดความได้{" "}
               <span className="font-normal text-ink-3">(แก้ได้)</span>
             </label>
@@ -284,13 +284,13 @@ export default function PhotoFlow() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={12}
-              className={`${FIELD} font-mono text-[13px] leading-relaxed`}
+              className={`${FIELD} font-mono text-[14px] leading-relaxed`}
             />
           </div>
           <button
             type="button"
             onClick={generateQuiz}
-            className="press w-full rounded-xl bg-accent py-3 text-[14px] font-semibold text-accent-ink"
+            className="btn btn-primary w-full"
           >
             สร้างควิซ 8 ข้อ
           </button>
@@ -300,23 +300,23 @@ export default function PhotoFlow() {
       {/* ---------- STEP: preview ---------- */}
       {step === "preview" && (
         <div className="rise-in space-y-3">
-          <p className="text-[13px] text-ink-2">
+          <p className="text-[14px] text-ink-2">
             ได้ {questions.length} ข้อ — ไล่เช็กความถูกต้อง ข้อไหนแย่กดลบทิ้งได้
           </p>
           <ul className="space-y-2">
             {questions.map((q, i) => (
               <li
                 key={i}
-                className="space-y-2 rounded-xl border border-line bg-surface p-3"
+                className="space-y-2 rounded-[var(--r-md)] border border-line bg-surface p-3"
               >
-                <div className="flex items-center gap-1.5 text-[10px]">
-                  <span className="tnum rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                <div className="flex items-center gap-1.5 text-[12px]">
+                  <span className="tnum chip chip-neutral">
                     ระดับ {q.difficulty}
                   </span>
-                  <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                  <span className="chip chip-neutral">
                     {{ recall: "จำ", apply: "ประยุกต์", analyze: "วิเคราะห์" }[q.bloom]}
                   </span>
-                  <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-ink-2">
+                  <span className="chip chip-neutral">
                     {{ mcq: "ปรนัย", short: "ตอบสั้น", numeric: "คำนวณ" }[q.type]}
                     {q.variants.length > 0 && ` +${q.variants.length} ชุดตัวเลข`}
                   </span>
@@ -336,7 +336,7 @@ export default function PhotoFlow() {
                     {q.choices.map((c, j) => (
                       <li
                         key={j}
-                        className={j === q.correctIndex ? "font-medium text-alevel" : ""}
+                        className={j === q.correctIndex ? "font-medium text-alevel-text" : ""}
                       >
                         {CHOICE_LETTER[j]}. <MathText text={c} />
                       </li>
@@ -344,7 +344,7 @@ export default function PhotoFlow() {
                   </ol>
                 )}
                 <p className="text-[12px] text-ink-2">
-                  <b className="text-alevel">เฉลย:</b> <MathText text={q.answer} />
+                  <b className="text-alevel-text">เฉลย:</b> <MathText text={q.answer} />
                 </p>
               </li>
             ))}
@@ -353,14 +353,14 @@ export default function PhotoFlow() {
             <button
               type="button"
               onClick={() => setStep("edit")}
-              className="press flex-1 rounded-xl border border-line py-3 text-[13px] font-medium text-ink-2"
+              className="btn btn-secondary flex-1"
             >
               ← แก้โน้ต
             </button>
             <button
               type="button"
               onClick={() => setStep("grade")}
-              className="press flex-1 rounded-xl bg-accent py-3 text-[13px] font-semibold text-accent-ink"
+              className="btn btn-primary flex-1"
             >
               ถัดไป: ประเมิน Day-0
             </button>
@@ -370,11 +370,11 @@ export default function PhotoFlow() {
 
       {/* ---------- STEP: grade ---------- */}
       {step === "grade" && (
-        <div className="rise-in space-y-4">
+        <div className="rise-in space-y-5">
           <h2 className="text-[18px] font-bold tracking-tight">
             วันนี้เข้าใจเรื่องนี้แค่ไหน?
           </h2>
-          <div className="rounded-2xl border border-line bg-surface p-4">
+          <div className="card p-4">
             <p className="text-[16px] font-semibold leading-snug">{title}</p>
             <p className="mt-1 text-[12px] text-ink-3">
               {subject} · ควิซ {questions.length} ข้อพร้อมใช้
@@ -389,7 +389,7 @@ export default function PhotoFlow() {
           <button
             type="button"
             onClick={() => setStep("preview")}
-            className="press w-full py-2 text-[13px] text-ink-3"
+            className="btn-text w-full"
           >
             ← กลับ
           </button>
